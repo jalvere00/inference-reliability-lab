@@ -1,0 +1,93 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm
+  labels:
+    app: vllm
+spec:
+  replicas: 1
+  # Only one GPU exists, so a surge pod could never schedule; replace in place instead.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: vllm
+  template:
+    metadata:
+      labels:
+        app: vllm
+    spec:
+      # The Service is named "vllm", so Kubernetes would inject VLLM_PORT=tcp://... which vLLM parses as its own config.
+      enableServiceLinks: false
+      nodeSelector:
+        cloud.google.com/gke-accelerator: nvidia-l4
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Equal
+          value: present
+          effect: NoSchedule
+      # Spot preemption gives ~30s notice; leave time for the endpoint to be removed before vLLM exits.
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: vllm
+          image: vllm/vllm-openai
+          command: ["vllm", "serve"]
+          args:
+            - Qwen/Qwen2.5-7B-Instruct
+            - --revision=a09a35458c702b33eeacc393d103063234e8bc28
+            - --served-model-name=qwen2.5-7b
+            - --max-model-len=4096
+            - --gpu-memory-utilization=0.90
+            - --host=0.0.0.0
+            - --port=8000
+          env:
+            - name: HF_HOME
+              value: /models-cache
+          ports:
+            - name: http
+              containerPort: 8000
+          resources:
+            requests:
+              cpu: "3"
+              memory: 10Gi
+              ephemeral-storage: 25Gi
+              nvidia.com/gpu: 1
+            limits:
+              memory: 12Gi
+              ephemeral-storage: 30Gi
+              nvidia.com/gpu: 1
+          # /health only answers once the model is downloaded and loaded; allow up to 15 min for a cold start.
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            failureThreshold: 90
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            failureThreshold: 6
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "5"]
+          volumeMounts:
+            - name: models-cache
+              mountPath: /models-cache
+            - name: dshm
+              mountPath: /dev/shm
+      volumes:
+        - name: models-cache
+          emptyDir: {}
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 2Gi
