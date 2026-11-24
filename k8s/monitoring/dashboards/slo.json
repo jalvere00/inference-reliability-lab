@@ -336,7 +336,7 @@
             "type": "prometheus",
             "uid": "gmp"
           },
-          "expr": "sum(increase(vllm:time_to_first_token_seconds_bucket{namespace=\"inference\",le=\"2.0\"}[$__range])) / sum(increase(vllm:time_to_first_token_seconds_count{namespace=\"inference\"}[$__range]))",
+          "expr": "sum(increase(vllm:time_to_first_token_seconds_bucket{namespace=\"inference\",le=\"2\"}[$__range])) / sum(increase(vllm:time_to_first_token_seconds_count{namespace=\"inference\"}[$__range]))",
           "refId": "A",
           "legendFormat": "__auto",
           "instant": true,
@@ -460,7 +460,7 @@
             "type": "prometheus",
             "uid": "gmp"
           },
-          "expr": "sum(increase(vllm:e2e_request_latency_seconds_bucket{namespace=\"inference\",le=\"8.0\"}[$__range])) / sum(increase(vllm:e2e_request_latency_seconds_count{namespace=\"inference\"}[$__range]))",
+          "expr": "sum(increase(vllm:e2e_request_latency_seconds_bucket{namespace=\"inference\",le=\"8\"}[$__range])) / sum(increase(vllm:e2e_request_latency_seconds_count{namespace=\"inference\"}[$__range]))",
           "refId": "A",
           "legendFormat": "__auto",
           "instant": true,
@@ -522,7 +522,7 @@
             "type": "prometheus",
             "uid": "gmp"
           },
-          "expr": "sum(increase(vllm:e2e_request_latency_seconds_bucket{namespace=\"inference\",le=\"15.0\"}[$__range])) / sum(increase(vllm:e2e_request_latency_seconds_count{namespace=\"inference\"}[$__range]))",
+          "expr": "sum(increase(vllm:e2e_request_latency_seconds_bucket{namespace=\"inference\",le=\"15\"}[$__range])) / sum(increase(vllm:e2e_request_latency_seconds_count{namespace=\"inference\"}[$__range]))",
           "refId": "A",
           "legendFormat": "__auto",
           "instant": true,
@@ -643,7 +643,7 @@
             "type": "prometheus",
             "uid": "gmp"
           },
-          "expr": "sum(rate(vllm:time_to_first_token_seconds_bucket{namespace=\"inference\",le=\"2.0\"}[5m])) / sum(rate(vllm:time_to_first_token_seconds_count{namespace=\"inference\"}[5m]))",
+          "expr": "sum(rate(vllm:time_to_first_token_seconds_bucket{namespace=\"inference\",le=\"2\"}[5m])) / sum(rate(vllm:time_to_first_token_seconds_count{namespace=\"inference\"}[5m]))",
           "refId": "A",
           "legendFormat": "TTFT <= 2 s"
         },
@@ -661,7 +661,7 @@
             "type": "prometheus",
             "uid": "gmp"
           },
-          "expr": "sum(rate(vllm:e2e_request_latency_seconds_bucket{namespace=\"inference\",le=\"15.0\"}[5m])) / sum(rate(vllm:e2e_request_latency_seconds_count{namespace=\"inference\"}[5m]))",
+          "expr": "sum(rate(vllm:e2e_request_latency_seconds_bucket{namespace=\"inference\",le=\"15\"}[5m])) / sum(rate(vllm:e2e_request_latency_seconds_count{namespace=\"inference\"}[5m]))",
           "refId": "C",
           "legendFormat": "E2E <= 15 s"
         }

@@ -7,6 +7,7 @@ locals {
   chat = "namespace=\"inference\",handler=\"/v1/chat/completions\""
 
   # Fraction of bad events over a window; WINDOW is replaced with each burn window below.
+  # Managed Prometheus normalizes bucket labels: vLLM's le="2.0" is stored as le="2".
   slis = {
     availability = {
       title  = "availability"
@@ -16,7 +17,7 @@ locals {
     ttft = {
       title  = "TTFT p95 <= 2 s"
       budget = 0.05
-      bad    = "1 - sum(rate(vllm:time_to_first_token_seconds_bucket{${local.ns},le=\"2.0\"}[WINDOW])) / sum(rate(vllm:time_to_first_token_seconds_count{${local.ns}}[WINDOW]))"
+      bad    = "1 - sum(rate(vllm:time_to_first_token_seconds_bucket{${local.ns},le=\"2\"}[WINDOW])) / sum(rate(vllm:time_to_first_token_seconds_count{${local.ns}}[WINDOW]))"
     }
     tpot = {
       title  = "TPOT p95 <= 100 ms"
@@ -26,7 +27,7 @@ locals {
     e2e = {
       title  = "E2E p95 <= 15 s"
       budget = 0.05
-      bad    = "1 - sum(rate(vllm:e2e_request_latency_seconds_bucket{${local.ns},le=\"15.0\"}[WINDOW])) / sum(rate(vllm:e2e_request_latency_seconds_count{${local.ns}}[WINDOW]))"
+      bad    = "1 - sum(rate(vllm:e2e_request_latency_seconds_bucket{${local.ns},le=\"15\"}[WINDOW])) / sum(rate(vllm:e2e_request_latency_seconds_count{${local.ns}}[WINDOW]))"
     }
   }
 
