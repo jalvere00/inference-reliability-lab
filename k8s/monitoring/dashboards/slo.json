@@ -1,0 +1,695 @@
+{
+  "uid": "slo",
+  "title": "SLO report",
+  "description": "SLO v0.1 (docs/slo.md). Set the time range to the run's 30-minute steady-state window; every stat covers exactly that range.",
+  "tags": [
+    "inference-lab"
+  ],
+  "editable": true,
+  "schemaVersion": 39,
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "refresh": "",
+  "timezone": "utc",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Availability (target 99%)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gmp"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gmp"
+          },
+          "expr": "1 - (sum(increase(http_requests_total{namespace=\"inference\",handler=\"/v1/chat/completions\",status=\"5xx\"}[$__range])) or vector(0)) / sum(increase(http_requests_total{namespace=\"inference\",handler=\"/v1/chat/completions\"}[$__range]))",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 0.99
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "description": "Server side: 5xx / all chat requests over the selected range. 429s, timeouts and broken streams only show in the client log, which is the source of truth."
+    },
+    {
+      "type": "stat",
+      "title": "Error budget remaining",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gmp"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gmp"
+          },
+          "expr": "1 - ((sum(increase(http_requests_total{namespace=\"inference\",handler=\"/v1/chat/completions\",status=\"5xx\"}[$__range])) or vector(0)) / sum(increase(http_requests_total{namespace=\"inference\",handler=\"/v1/chat/completions\"}[$__range]))) / 0.01",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0
+              },
+              {
+                "color": "green",
+                "value": 0.5
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "description": "Budget = 1% of requests in the window. Below 50% outside a drill = write a postmortem."
+    },
+    {
+      "type": "stat",
+      "title": "Requests in window",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gmp"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gmp"
+          },
+          "expr": "sum(increase(http_requests_total{namespace=\"inference\",handler=\"/v1/chat/completions\"}[$__range]))",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Burn rate (5m)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gmp"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gmp"
+          },
+          "expr": "((sum(rate(http_requests_total{namespace=\"inference\",handler=\"/v1/chat/completions\",status=\"5xx\"}[5m])) or vector(0)) / sum(rate(http_requests_total{namespace=\"inference\",handler=\"/v1/chat/completions\"}[5m]))) / 0.01",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "description": "1 = failing exactly as fast as the 1% budget allows. 10 = budget gone in a tenth of the window."
+    },
+    {
+      "type": "stat",
+      "title": "TTFT <= 0.5 s (target 50%)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gmp"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 5,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gmp"
+          },
+          "expr": "sum(increase(vllm:time_to_first_token_seconds_bucket{namespace=\"inference\",le=\"0.5\"}[$__range])) / sum(increase(vllm:time_to_first_token_seconds_count{namespace=\"inference\"}[$__range]))",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 0.5
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "TTFT <= 2 s (target 95%)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gmp"
+      },
+      "gridPos": {
+        "x": 5,
+        "y": 4,
+        "w": 5,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gmp"
+          },
+          "expr": "sum(increase(vllm:time_to_first_token_seconds_bucket{namespace=\"inference\",le=\"2.0\"}[$__range])) / sum(increase(vllm:time_to_first_token_seconds_count{namespace=\"inference\"}[$__range]))",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 0.95
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "TPOT <= 100 ms (target 95%)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gmp"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 4,
+        "w": 5,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gmp"
+          },
+          "expr": "sum(increase(vllm:request_time_per_output_token_seconds_bucket{namespace=\"inference\",le=\"0.1\"}[$__range])) / sum(increase(vllm:request_time_per_output_token_seconds_count{namespace=\"inference\"}[$__range]))",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 0.95
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "E2E <= 8 s (target 50%)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gmp"
+      },
+      "gridPos": {
+        "x": 15,
+        "y": 4,
+        "w": 5,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gmp"
+          },
+          "expr": "sum(increase(vllm:e2e_request_latency_seconds_bucket{namespace=\"inference\",le=\"8.0\"}[$__range])) / sum(increase(vllm:e2e_request_latency_seconds_count{namespace=\"inference\"}[$__range]))",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 0.5
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "E2E <= 15 s (target 95%)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gmp"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gmp"
+          },
+          "expr": "sum(increase(vllm:e2e_request_latency_seconds_bucket{namespace=\"inference\",le=\"15.0\"}[$__range])) / sum(increase(vllm:e2e_request_latency_seconds_count{namespace=\"inference\"}[$__range]))",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 0.95
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Error budget burn rate (5m)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gmp"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gmp"
+          },
+          "expr": "((sum(rate(http_requests_total{namespace=\"inference\",handler=\"/v1/chat/completions\",status=\"5xx\"}[5m])) or vector(0)) / sum(rate(http_requests_total{namespace=\"inference\",handler=\"/v1/chat/completions\"}[5m]))) / 0.01",
+          "refId": "A",
+          "legendFormat": "burn rate"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "custom": {
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "Above the red line = failing faster than the 1% budget allows."
+    },
+    {
+      "type": "timeseries",
+      "title": "Share of requests within latency target (5m)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gmp"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gmp"
+          },
+          "expr": "sum(rate(vllm:time_to_first_token_seconds_bucket{namespace=\"inference\",le=\"2.0\"}[5m])) / sum(rate(vllm:time_to_first_token_seconds_count{namespace=\"inference\"}[5m]))",
+          "refId": "A",
+          "legendFormat": "TTFT <= 2 s"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gmp"
+          },
+          "expr": "sum(rate(vllm:request_time_per_output_token_seconds_bucket{namespace=\"inference\",le=\"0.1\"}[5m])) / sum(rate(vllm:request_time_per_output_token_seconds_count{namespace=\"inference\"}[5m]))",
+          "refId": "B",
+          "legendFormat": "TPOT <= 100 ms"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gmp"
+          },
+          "expr": "sum(rate(vllm:e2e_request_latency_seconds_bucket{namespace=\"inference\",le=\"15.0\"}[5m])) / sum(rate(vllm:e2e_request_latency_seconds_count{namespace=\"inference\"}[5m]))",
+          "refId": "C",
+          "legendFormat": "E2E <= 15 s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "Each line should stay above 95%."
+    }
+  ],
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  }
+}

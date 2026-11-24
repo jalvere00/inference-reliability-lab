@@ -15,6 +15,14 @@ configMapGenerator:
   - name: grafana-datasources
     files:
       - grafana/datasources.yaml
+  - name: grafana-dashboard-providers
+    files:
+      - grafana/dashboards.yaml
+  - name: grafana-dashboards
+    files:
+      - dashboards/vllm-serving.json
+      - dashboards/gpu.json
+      - dashboards/slo.json
 
 images:
   - name: gke.gcr.io/prometheus-engine/frontend
