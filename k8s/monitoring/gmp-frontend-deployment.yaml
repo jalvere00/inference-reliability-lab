@@ -1,0 +1,49 @@
+# Query proxy for Google Managed Prometheus: exposes a Prometheus-compatible API on :9090 and
+# signs requests to Cloud Monitoring with the node's service account (no token to manage).
+# Based on prometheus-engine's examples/frontend.yaml.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gmp-frontend
+  labels:
+    app: gmp-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gmp-frontend
+  template:
+    metadata:
+      labels:
+        app: gmp-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: gke.gcr.io/prometheus-engine/frontend
+          args:
+            - --web.listen-address=:9090
+            - --query.project-id=ai-infra-lab-jalv
+          ports:
+            - name: web
+              containerPort: 9090
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /-/ready
+              port: web
+          livenessProbe:
+            httpGet:
+              path: /-/healthy
+              port: web
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
