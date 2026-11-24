@@ -19,6 +19,7 @@ Then find the pod's state in the table below.
 
 | Pod state | Cause | What to do |
 |---|---|---|
+| `Pending`, session older than 4 h | The idle guard (`terraform/idle_guard.tf`) scaled the GPU pool to 0. Working as intended. | Finished: tear down. Still working: `terraform -chdir=terraform apply -replace=google_cloud_scheduler_job.gpu_idle_guard` restores the node and sets a new 4 h deadline. |
 | `Pending` | No GPU node. Usually spot preemption or a spot stockout; the GPU quota is 1, so only one GPU node can exist. | `kubectl -n inference describe pod -l app=vllm` → Events. Check preemption with the `gcloud.cmd compute operations list` command in the [README](README.md). GKE recreates the node by itself; if there is still no GPU node after 20 minutes, spot capacity is gone: tear down and retry later. |
 | `ContainerCreating` for a long time | Pulling the large vLLM image (about 5 min on a new node) | Wait. `describe pod` shows `Pulling image`. |
 | `CrashLoopBackOff` or `RESTARTS` going up | vLLM crashes at startup | `kubectl -n inference logs deploy/vllm --previous --tail 100`. Past examples: `libnvrtc.so.13` missing (wrong image tag) and `VLLM_PORT ... appears to be a URI` (Service env vars; fixed with `enableServiceLinks: false`). See `results/2026-11-21-stage3-first-serve/`. |

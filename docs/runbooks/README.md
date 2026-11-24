@@ -16,7 +16,7 @@ One runbook per alert in [`terraform/alerts.tf`](../../terraform/alerts.tf). Eac
 ## Before anything else
 
 1. **Is this a drill?** If a Stage 5 failure drill is running, the alert is expected. Note the time it fired (that is the detection time) and carry on with the drill.
-2. **Is the GPU still billing?** If you can't fix it within 30 minutes, tear down (`nu scripts/teardown.nu`) and pick it up next session. A broken lab is not worth an overnight GPU bill.
+2. **Is the GPU still billing?** If you can't fix it within 30 minutes, tear down (`nu scripts/teardown.nu`) and pick it up next session. A broken lab is not worth an overnight GPU bill. As a backstop, the idle guard scales the GPU pool to 0 four hours after `terraform apply` (`gpu_max_hours` in `terraform/variables.tf`); the vllm-down alert then fires, which doubles as the notice that it happened.
 
 ## Shared checks
 
