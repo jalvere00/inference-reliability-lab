@@ -40,6 +40,7 @@ spec:
             - --gpu-memory-utilization=0.90
             - --host=0.0.0.0
             - --port=8000
+            - --disable-access-log-for-endpoints=/health,/metrics
           env:
             - name: HF_HOME
               value: /models-cache
