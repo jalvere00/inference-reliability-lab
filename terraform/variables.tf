@@ -16,3 +16,8 @@ variable "cluster_name" {
   type    = string
   default = "inference-lab"
 }
+
+variable "alert_email" {
+  description = "Address that receives SLO alert emails. Set it in terraform.tfvars (gitignored)."
+  type        = string
+}
