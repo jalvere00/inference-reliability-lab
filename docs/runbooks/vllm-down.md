@@ -1,6 +1,8 @@
 # vLLM down
 
-**Alert:** Managed Prometheus could not scrape vLLM's `/metrics` for 10 minutes.
+**Alert:** for 10 minutes, Managed Prometheus either could not scrape vLLM's `/metrics` or had no vLLM pod to scrape (pod `Pending`, or not deployed yet).
+
+It also fires if you `terraform apply` and don't deploy vLLM within 10 minutes; ignore it then.
 
 A normal cold start takes about 4.5 minutes and recovery from a spot preemption about 15, so this alert can fire during a preemption that is recovering by itself. Check before acting.
 

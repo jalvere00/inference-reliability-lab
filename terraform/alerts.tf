@@ -109,7 +109,9 @@ resource "google_monitoring_alert_policy" "vllm_down" {
   conditions {
     display_name = "vLLM scrape target down for 10 minutes"
     condition_prometheus_query_language {
-      query                     = "up{${local.ns},job=\"vllm\"} == 0"
+      # == 0: the pod exists but /metrics doesn't answer. absent(): no target at all, e.g. the pod is
+      # Pending because the GPU node was preempted or scaled to 0 by the idle guard.
+      query                     = "up{${local.ns},job=\"vllm\"} == 0 or absent(up{${local.ns},job=\"vllm\"})"
       duration                  = "600s"
       evaluation_interval       = "30s"
       disable_metric_validation = true
@@ -119,7 +121,7 @@ resource "google_monitoring_alert_policy" "vllm_down" {
   documentation {
     subject   = "vLLM metrics endpoint down"
     mime_type = "text/markdown"
-    content   = "Managed Prometheus has failed to scrape vLLM for 10 minutes. Runbook: `docs/runbooks/vllm-down.md`."
+    content   = "Managed Prometheus has failed to scrape vLLM, or had no vLLM pod to scrape, for 10 minutes. Runbook: `docs/runbooks/vllm-down.md`."
   }
 
   alert_strategy {
