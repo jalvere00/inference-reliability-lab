@@ -69,7 +69,7 @@ listening. That is expected; the probe allows 15 minutes.
 - **Impact:** the 4 TTFT and E2E burn alerts matched no series. They would never have fired, and nothing would have
   shown it: an empty query looks the same as a healthy one.
 - **Fix:** match the stored form (`le="2"`, `le="15"`) in `terraform/alerts.tf` and the SLO dashboard. Applied the
-  same session (4 policies updated in place). Commit `e2f7f77`.
+  same session (4 policies updated in place). Commit `84c5042`.
 - **Lesson:** check every alert query against real data at least once. Cloud Monitoring's validation only checks
   syntax, not that the query returns anything.
 
